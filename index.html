@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Timesheet System</title>
+    <!-- Font Awesome Icons - Using Unicode instead of CDN -->
+    <style>
+        .fas:before {
+            font-family: Arial, sans-serif;
+            font-weight: bold;
+        }
+        .fa-chart-bar:before { content: "📊"; }
+        .fa-table:before { content: "📋"; }
+        .fa-project-diagram:before { content: "🔗"; }
+        .fa-users:before { content: "👥"; }
+        .fa-calendar-week:before { content: "📅"; }
+        .fa-plus:before { content: "+"; }
+        .fa-save:before { content: "💾"; }
+        .fa-download:before { content: "⬇"; }
+        .fa-chevron-left:before { content: "◀"; }
+        .fa-chevron-right:before { content: "▶"; }
+        .fa-check:before { content: "✓"; }
+        .fa-exclamation-triangle:before { content: "⚠️"; }
+    </style>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-chart-bar"></i> Enhanced Timesheet System</h1>
+            <div class="header-controls">
+                <button id="saveBtn" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Save Data
+                </button>
+                <button id="exportBtn" class="btn btn-secondary">
+                    <i class="fas fa-download"></i> Export
+                </button>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="summary">
+                <i class="fas fa-chart-bar"></i> Summary View
+            </button>
+            <button class="tab-btn" data-tab="details">
+                <i class="fas fa-table"></i> Project Details
+            </button>
+            <button class="tab-btn" data-tab="projects">
+                <i class="fas fa-project-diagram"></i> Project Assignments
+            </button>
+            <button class="tab-btn" data-tab="members">
+                <i class="fas fa-users"></i> Team Members
+            </button>
+            <button class="tab-btn" data-tab="weekly">
+                <i class="fas fa-calendar-week"></i> Weekly Entry
+            </button>
+        </div>
+
+        <!-- Summary View Tab -->
+        <div id="summary" class="tab-content active">
+            <div class="section-header">
+                <h2>Team Resource Summary</h2>
+                <div class="summary-stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalHours">0</div>
+                        <div class="stat-label">Total Hours</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="remainingHours">0</div>
+                        <div class="stat-label">Remaining Hours</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="utilization">0%</div>
+                        <div class="stat-label">Utilization</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="summaryTable" class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Teams</th>
+                            <th>Project Name</th>
+                            <th>Project ID</th>
+                            <th>Resource Name</th>
+                            <th>Anthem ID</th>
+                            <th>Hours to Allocate</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Days</th>
+                            <th>Hrs</th>
+                            <th>Used</th>
+                            <th>Remaining</th>
+                            <th>Assigned Total</th>
+                            <th>Used Total</th>
+                            <th>1st</th>
+                            <th>2nd</th>
+                            <th>3rd</th>
+                            <th>4th</th>
+                            <th>5th</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="summaryTableBody">
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <button id="addRowBtn" class="btn btn-success">
+                <i class="fas fa-plus"></i> Add New Resource
+            </button>
+        </div>
+
+        <!-- Project Details Tab -->
+        <div id="details" class="tab-content">
+            <div class="section-header">
+                <h2>Project Allocation Details</h2>
+                <div class="filter-controls">
+                    <div class="workforce-controls">
+                        <label for="workingDaysInput">Working Days in Month:</label>
+                        <input type="number" id="workingDaysInput" class="form-control" value="22" min="1" max="31" style="width: 80px;">
+                    </div>
+                    <select id="teamFilter" class="form-control">
+                        <option value="">All Teams</option>
+                    </select>
+                    <input type="text" id="searchFilter" class="form-control" placeholder="Search projects...">
+                    <div class="upload-container">
+                        <input type="file" id="excelUpload" accept=".xlsx,.xls" style="display: none;">
+                        <button id="uploadExcelBtn" class="btn btn-success" title="Upload project data from Excel">
+                            � Upload from Excel
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="detailsTable" class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Team Member</th>
+                            <th class="project-header" data-project="PRJ2377498">PRJ2377498<br>Enterprise Non-Participating Central Facets</th>
+                            <th class="project-header" data-project="PRJ2097108">PRJ2097108<br>CHIPS/NASCO LEGACY DECOMMISSION</th>
+                            <th class="project-header" data-project="PRJ2479932">PRJ2479932<br>CORO - SR CORO EDW/AEDL Integration</th>
+                            <th class="project-header" data-project="PRJ2100926">PRJ2100926<br>DIM 507821 / DIM 508605- AA Facets Changes - CLM_ADJDCTN_TYPE_CD</th>
+                            <th class="project-header" data-project="PRJ2444765">PRJ2444765<br>MDL Prompt Pay</th>
+                            <th class="project-header" data-project="PRJ2100948">PRJ2100948<br>EyeMed Claims - zero paid and denied HX data in EDW_EDL</th>
+                            <th class="project-header" data-project="PRJ1781007">PRJ1781007<br>NY Centers Health Plan Med Claims</th>
+                            <th class="project-header" data-project="PRJ2377498-2">PRJ2377498<br>Enterprise Non-Participating Central Facets/ WGS</th>
+                            <th class="project-header" data-project="PRJ1692397">PRJ1692397<br>LO EDA - EDW Production Grouper Data Support</th>
+                            <th class="total-header">Total Hours</th>
+                            <th class="capacity-header">PTO Days</th>
+                            <th class="capacity-header">Required Hours</th>
+                            <th class="capacity-header">Available Hours</th>
+                            <th class="capacity-header">Utilization %</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detailsTableBody">
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <button id="addMemberBtn" class="btn btn-success">
+                <i class="fas fa-user-plus"></i> Add Team Member
+            </button>
+            
+            <!-- Data Management Buttons -->
+            <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                <h4>Data Management</h4>
+                <button id="saveDataBtn" class="btn btn-primary" style="margin-right: 10px;">
+                    <i class="fas fa-save"></i> Save Data
+                </button>
+                <button id="testStorageBtn" class="btn btn-warning" style="margin-right: 10px;">
+                    <i class="fas fa-vial"></i> Test Storage
+                </button>
+                <button id="clearStorageBtn" class="btn btn-danger" style="margin-right: 10px;">
+                    <i class="fas fa-trash"></i> Clear Storage
+                </button>
+                <button id="exportDataBtn" class="btn btn-info">
+                    <i class="fas fa-download"></i> Export Data
+                </button>
+            </div>
+        </div>
+
+        <!-- Project Assignments Tab -->
+        <div id="projects" class="tab-content">
+            <div class="section-header">
+                <h2>Project Assignments Overview</h2>
+                <div class="filter-controls">
+                    <select id="projectFilter" class="form-control">
+                        <option value="">All Projects</option>
+                    </select>
+                    <input type="text" id="searchProject" class="form-control" placeholder="Search team members...">
+                </div>
+            </div>
+
+            <div class="projects-grid">
+                <!-- Project cards will be populated by JavaScript -->
+            </div>
+
+            <div class="assignments-summary">
+                <h3>Assignment Summary</h3>
+                <div class="table-container">
+                    <table id="assignmentsTable" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Project ID</th>
+                                <th>Project Name</th>
+                                <th>Total Hours</th>
+                                <th>Team Members Assigned</th>
+                                <th>Average Hours per Member</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assignmentsTableBody">
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Members Tab -->
+        <div id="members" class="tab-content">
+            <div class="section-header">
+                <h2>Team Member Workload Analysis</h2>
+                <div class="filter-controls">
+                    <select id="memberFilter" class="form-control">
+                        <option value="">All Team Members</option>
+                    </select>
+                    <select id="workloadFilter" class="form-control">
+                        <option value="">All Workloads</option>
+                        <option value="underloaded">Under-loaded (&lt;100h)</option>
+                        <option value="normal">Normal Load (100-160h)</option>
+                        <option value="overloaded">Over-loaded (&gt;160h)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="members-grid">
+                <!-- Member cards will be populated by JavaScript -->
+            </div>
+
+            <div class="workload-summary">
+                <h3>Workload Distribution</h3>
+                <div class="workload-chart">
+                    <div class="chart-container">
+                        <canvas id="workloadChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table id="membersTable" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Team Member</th>
+                                <th>Total Hours</th>
+                                <th>Projects Count</th>
+                                <th>Avg Hours per Project</th>
+                                <th>Workload Status</th>
+                                <th>Top Project</th>
+                                <th>Utilization %</th>
+                            </tr>
+                        </thead>
+                        <tbody id="membersTableBody">
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weekly Entry Tab -->
+        <div id="weekly" class="tab-content">
+            <div class="section-header">
+                <h2>Weekly Timesheet Entry</h2>
+                <div class="weekly-controls">
+                    <select id="memberSelect" class="form-control">
+                        <option value="">Select Team Member</option>
+                    </select>
+                    <div class="week-navigation">
+                        <button id="prevWeek" class="btn btn-secondary">
+                            <i class="fas fa-chevron-left"></i> Previous Week
+                        </button>
+                        <span id="currentWeek" class="current-week-display">Week of Apr 18 - 24, 2026</span>
+                        <button id="nextWeek" class="btn btn-secondary">
+                            Next Week <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    <button id="saveWeeklyData" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </div>
+            </div>
+
+            <div class="weekly-timesheet-container">
+                <div class="member-projects-list">
+                    <h3>Assigned Projects</h3>
+                    <div id="memberProjectsList">
+                        <!-- Projects will be populated based on selected member -->
+                    </div>
+                </div>
+
+                <div class="weekly-grid-container">
+                    <table id="weeklyTimesheetTable" class="weekly-timesheet-table">
+                        <thead>
+                            <tr>
+                                <th class="project-column">Project</th>
+                                <th class="day-column">Sat 18</th>
+                                <th class="day-column">Sun 19</th>
+                                <th class="day-column">Mon 20</th>
+                                <th class="day-column">Tue 21</th>
+                                <th class="day-column">Wed 22</th>
+                                <th class="day-column">Thu 23</th>
+                                <th class="day-column">Fri 24</th>
+                                <th class="total-column">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="weeklyTimesheetBody">
+                            <!-- Timesheet rows will be populated by JavaScript -->
+                        </tbody>
+                        <tfoot>
+                            <tr class="daily-totals-row">
+                                <td class="total-label">Daily Totals</td>
+                                <td class="daily-total" id="sat-total">0</td>
+                                <td class="daily-total" id="sun-total">0</td>
+                                <td class="daily-total" id="mon-total">0</td>
+                                <td class="daily-total" id="tue-total">0</td>
+                                <td class="daily-total" id="wed-total">0</td>
+                                <td class="daily-total" id="thu-total">0</td>
+                                <td class="daily-total" id="fri-total">0</td>
+                                <td class="week-total" id="week-total">0</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="weekly-summary">
+                    <div class="summary-cards">
+                        <div class="summary-card">
+                            <div class="card-value" id="weeklyTotalHours">0</div>
+                            <div class="card-label">Total Hours This Week</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="card-value" id="averageDailyHours">0</div>
+                            <div class="card-label">Average Daily Hours</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="card-value" id="activeProjects">0</div>
+                            <div class="card-label">Active Projects</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for editing -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Edit Entry</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <!-- Form fields will be populated dynamically -->
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                <button type="submit" form="editForm" class="btn btn-primary">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SheetJS library for Excel processing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="validation.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
